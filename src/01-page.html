@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fog Systems</title>
+<meta name="claude:search" content="Fog Systems is a real-time 3D harbour for trying every known way to render fog, one at a time. Arrows step through 111 techniques: linear, exponential, height fog, fog volumes, cards and particles, ray marching, froxel grids, fluid simulation, light shafts, lamp glow, stylised and natural fogs, and fog features from Unreal, Unity, Godot and NVIDIA. A split view compares any two, a code button shows each shader, and sliders set sun, density and height. Like a volumetric fog shader demo or test level.">
+<style>
+:root{color-scheme:light;--glass:rgba(236,240,238,.84);--ink:#15201e;--dim:#43524f;--acc:#c62f1b;--on:#fff;--line:rgba(21,32,30,.2);--fill:rgba(21,32,30,.08);--trk:rgba(21,32,30,.34)}
+:root.night{color-scheme:dark;--glass:rgba(24,34,36,.78);--ink:#eef3f1;--dim:#b7c4c1;--acc:#ff7a63;--on:#2a0c06;--line:rgba(238,243,241,.2);--fill:rgba(238,243,241,.1);--trk:rgba(238,243,241,.36)}
+html,body{height:100%;margin:0;background:#aab6b6;color:var(--ink);overflow:hidden;font:16px/1.4 Overpass,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+*{box-sizing:border-box;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line)}
+#top{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:4;pointer-events:none}
+#top button{pointer-events:auto;height:44px;padding:0 13px;border-radius:10px;font-weight:700;font-size:15px}
+#top button[aria-expanded=true],#top button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#fps{margin-right:auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:8px;padding:3px 8px}
+#set,#code{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 52px);width:min(370px,calc(100vw - 20px));border-radius:14px;padding:8px 14px 14px;max-height:calc(100dvh - 352px);overflow-y:auto;z-index:5;overscroll-behavior:contain}
+#code{width:min(660px,calc(100vw - 20px));max-height:calc(100dvh - 260px);padding:10px 14px}
+#code header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#code h2{margin:0;font-size:16px}
+#code pre{margin:8px 0 0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;tab-size:2}
+.sl{display:grid;grid-template-columns:6.4em minmax(0,1fr) 4.2em;align-items:center;gap:10px;font-size:14px}
+.sl output{text-align:right;font-weight:700;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--trk)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--trk)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid #fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.row label{font-size:14px;color:var(--dim)}
+#xs{border-bottom:1px solid var(--line);margin-bottom:6px;padding-bottom:6px}
+#xs h2{margin:4px 0 2px;font-size:15px}
+#xs .sl{grid-template-columns:8.6em minmax(0,1fr) 4.2em;line-height:1.15}
+#xs .ch output,#xs .ch span{color:var(--acc)}
+input[type=color]{width:100%;height:34px;margin:5px 0;padding:2px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+select{display:block;width:100%;height:44px;border-radius:9px;border:1px solid var(--line);background:var(--glass);color:var(--ink);padding:0 8px;font-size:16px}
+.btn{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--fill);font-weight:700;font-size:14px;width:100%;padding:0 12px}
+.keep{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;background:none;padding:0;font-size:14px;text-align:left;gap:12px}
+.sw i{width:46px;height:27px;border-radius:14px;background:var(--trk);position:relative;transition:background .2s;flex:none}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true] i{background:var(--acc)}
+.sw[aria-checked=true] i::after{transform:translateX(19px)}
+#split{position:fixed;top:0;bottom:0;width:44px;margin-left:-22px;z-index:1;touch-action:none;cursor:ew-resize}
+#split::before{content:"";position:absolute;left:20.5px;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#split b{position:absolute;left:0;top:36%;width:44px;height:44px;border-radius:50%;background:#fff;color:#15201e;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#cmp{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 52px);width:min(300px,calc(100vw - 20px));z-index:3;border-radius:10px;padding:0 6px 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;font-size:14px}
+#cmp select{border:0;background:transparent;font-weight:700;font-size:16px}
+#cmp option,#set option,#cmp optgroup{background:#eef1f0;color:#15201e}
+</style>
+<canvas id="c" tabindex="0" aria-label="A harbour in 3D with a pier, a lighthouse, a viaduct and a pine wood. Drag to look, use the stick to fly."></canvas>
+<div id="split" hidden role="slider" tabindex="0" aria-label="Compare divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></b></div>
+<div id="top"><span id="fps" class="glass"></span>
+  <button id="bcmp" class="glass" type="button" aria-pressed="false">Compare</button>
+  <button id="bcode" class="glass" type="button" aria-expanded="false" aria-controls="code">Code</button>
+  <button id="bset" class="glass" type="button" aria-expanded="false" aria-controls="set">Settings</button></div>
+<label id="cmp" class="glass" for="left" hidden><span>Left side</span><select id="left"></select></label>
+<section id="code" class="glass" hidden aria-label="Shader code"><header><h2 id="codeN"></h2><button class="btn" id="copy" type="button" style="width:auto">Copy</button></header><pre id="codeT"></pre></section>
+<section id="set" class="glass" hidden aria-label="Settings">
+  <div id="xs" hidden></div>
+  <label class="sl" for="vis"><span>See as far as</span><input id="vis" type="range" min="0" max="100" step="1" value="50"><output id="visO"></output></label>
+  <label class="sl" for="hgt"><span>Fog height</span><input id="hgt" type="range" min="2" max="120" step="1" value="28"><output id="hgtO"></output></label>
+  <label class="sl" for="pat"><span>Patchiness</span><input id="pat" type="range" min="0" max="1" step="0.01" value="0"><output id="patO"></output></label>
+  <label class="sl" for="gg"><span>Sun glow</span><input id="gg" type="range" min="0" max="0.92" step="0.01" value="0.7"><output id="ggO"></output></label>
+  <label class="sl" for="az"><span>Sun side</span><input id="az" type="range" min="-180" max="180" step="1" value="0"><output id="azO"></output></label>
+  <label class="sl" for="wind"><span>Wind</span><input id="wind" type="range" min="0" max="12" step="0.5" value="2"><output id="windO"></output></label>
+  <button class="keep sw" id="stay" type="button" role="switch" aria-checked="false"><span>Keep my view and weather when I change technique</span><i></i></button>
+  <div class="row">
+    <label for="show">Show<select id="show"><option value="0">Picture</option><option value="1">Fog only</option><option value="2">Fog amount</option></select></label>
+    <label for="q">Quality<select id="q"><option value="auto">Auto</option><option value="0.5">Low</option><option value="0.75">Medium</option><option value="1">High</option></select></label>
+  </div>
+  <button class="btn" id="reset" type="button" style="margin-top:12px">Reset this technique</button>
+</section>
+<style>
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(700px,100vw);padding:0 max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:3;pointer-events:none}
+#dock>*{pointer-events:auto}
+#dock>#sticks{pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+#stick{pointer-events:auto;width:100px;height:100px;border-radius:50%;position:relative;touch-action:none;background:rgba(236,240,238,.3);border:1px solid rgba(255,255,255,.6)}
+#stick i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+#lift{pointer-events:auto;display:grid;gap:8px}
+#lift button{width:48px;height:46px;border-radius:12px;display:grid;place-items:center;padding:0;touch-action:none}
+svg{width:24px;height:24px}
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-radius:12px;padding:0 12px;margin-bottom:8px}
+#bars label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;line-height:1.1}
+#bars output{font-weight:700;min-width:2.4em;text-align:right;white-space:nowrap}
+#card{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;align-items:stretch;border-radius:16px;padding:8px}
+.nav{border:0;border-radius:10px;background:var(--fill);display:grid;place-items:center;padding:0;min-height:104px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.ln p{margin:0}
+#hd{display:flex;align-items:center;gap:8px;min-height:34px}
+#nm{margin:0;font-weight:800;font-size:clamp(18px,5vw,23px);line-height:1.1;flex:1}
+#grp,#all{white-space:nowrap}
+#ds{margin:2px 0 4px;font-size:14px;line-height:1.36;min-height:4.08em;text-wrap:pretty}
+#sw{display:flex;align-items:center;height:44px;margin:-5px 0;border:0;background:none;padding:0 2px;flex:none}
+#all{border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:700;padding:0 2px;min-height:32px;color:var(--ink)}
+#more{border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:700;padding:0;min-height:32px;margin:-6px 0;color:var(--acc);white-space:nowrap}
+#cost{display:inline-flex;gap:3px;align-items:center}
+#cost i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}
+#cost i.f{background:var(--ink)}
+#list{border-radius:14px;margin-bottom:8px;padding:6px 10px 12px;max-height:min(54dvh,470px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;gap:6px}
+#list h3{flex-basis:100%;margin:8px 0 0;font-size:14px}
+#list button{min-height:40px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--fill);font-size:14px}
+#list .sel{background:var(--acc);color:var(--on);font-weight:700;border-color:transparent}
+#load{position:fixed;left:0;right:0;top:36%;text-align:center;font-weight:800;font-size:19px;pointer-events:none;color:#15201e}
+#err{position:fixed;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:680px;margin:auto;background:#fff;color:#15201e;border:2px solid #c62f1b;padding:16px 18px;border-radius:12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-height:70vh;overflow:auto;z-index:9}
+@media (max-height:520px){#ds{min-height:0;font-size:13px}.nav{min-height:60px}#dock{left:auto;right:0;transform:none;width:min(430px,54vw)}#sticks{position:fixed;left:14px;bottom:14px;width:calc(46vw - 28px)}#set,#code{max-height:calc(100dvh - 70px)}#list{max-height:44dvh}}
+@media (max-width:380px){#top button{padding:0 10px;font-size:14px}}
+</style>
+<div id="load">Rolling in the fog</div>
+<div id="dock">
+  <div id="sticks"><div id="stick" aria-hidden="true"><i></i></div><div id="lift">
+    <button type="button" class="glass" data-l="1" aria-label="Fly up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
+    <button type="button" class="glass" data-l="-1" aria-label="Fly down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div></div>
+  <div id="list" class="glass" hidden></div>
+  <div id="bars" class="glass">
+    <label for="sun"><span>Sun</span><input id="sun" type="range" min="-18" max="70" step="0.5" value="12"><output id="sunO"></output></label>
+    <label for="tw"><span id="twN">Amount</span><input id="tw" type="range"><output id="twO"></output></label>
+  </div>
+  <div id="card" class="glass">
+    <button class="nav" id="prev" type="button" aria-label="Previous technique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div aria-live="polite"><div class="ln"><p id="grp">Loading</p><button id="all" type="button" aria-expanded="false" aria-controls="list">See all</button></div>
+      <div id="hd"><h1 id="nm">Fog Systems</h1><button id="sw" class="sw" type="button" role="switch" aria-checked="true" aria-label="Fog on or off"><i></i></button></div><p id="ds"></p>
+      <div class="ln"><span id="kind"></span><button id="more" type="button" hidden></button><span id="cost"></span></div></div>
+    <button class="nav" id="next" type="button" aria-label="Next technique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<div id="err" hidden></div>
