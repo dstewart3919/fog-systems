@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Fog Systems</title>
+<style>body{margin:0;background:#2a2a2a;color:#eee;font-family:system-ui;overflow:hidden}canvas{display:block}#ui{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px}button{background:#3a3a3a;color:#fff;border:1px solid #555;padding:6px 12px;border-radius:4px;cursor:pointer}</style></head>
+<body><div id="ui"><button id="regen">Regenerate</button></div><canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+function resize(){c.width=innerWidth;c.height=innerHeight;draw()}window.onresize=resize;
+function draw(){
+  ctx.fillStyle='#1a1a1a';ctx.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<40;i++){
+    const g=ctx.createRadialGradient(Math.random()*c.width,Math.random()*c.height,10,Math.random()*c.width,Math.random()*c.height,Math.random()*200+50);
+    g.addColorStop(0,`rgba(180,180,190,${Math.random()*0.15})`);
+    g.addColorStop(1,'rgba(180,180,190,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height);
+  }
+}
+document.getElementById('regen').onclick=draw;c.onclick=draw;resize();
+</script></body></html>
